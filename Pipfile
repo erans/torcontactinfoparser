@@ -4,8 +4,8 @@ verify_ssl = true
 name = "pypi"
 
 [packages]
-requests = "==2.33.0"
-rich = "==10.7.0"
+requests = "==2.34.2"
+rich = "==15.0.0"
 
 [dev-packages]
-pytest = "==9.0.3"
+pytest = "==9.2.0"
