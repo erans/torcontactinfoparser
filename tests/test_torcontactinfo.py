@@ -34,3 +34,45 @@ def test_email_address_validation():
     value = "ciissversion:2 email:someone[]somewhere.co.uk"
     result = parser.parse(value)
     assert result["email"] == "someone@somewhere.co.uk"
+
+
+def test_confmgmt_and_dnslocation():
+    parser = TorContactInfoParser()
+
+    result = parser.parse(
+        "ciissversion:3 confmgmt:ansible dnslocation:us,de"
+    )
+
+    assert result["confmgmt"] == "ansible"
+    assert result["dnslocation"] == "us,de"
+
+
+def test_cmd_scan_skips_contact_without_ciissversion(
+    monkeypatch, capsys
+):
+    import sys
+    from types import SimpleNamespace
+    from torcontactinfo import cmd_scan
+
+    class FakeResponse:
+        def json(self):
+            return {
+                "relays": [
+                    {"contact": "email:test@example.com"},
+                    {"contact": "ciissversion:3 confmgmt:puppet"}
+                ]
+            }
+
+    fake_requests = SimpleNamespace(
+        get=lambda url: FakeResponse()
+    )
+
+    monkeypatch.setitem(sys.modules, "requests", fake_requests)
+
+    opts = SimpleNamespace(json=False, pretty=False)
+
+    cmd_scan(opts)
+
+    output = capsys.readouterr().out
+
+    assert "puppet" in output
