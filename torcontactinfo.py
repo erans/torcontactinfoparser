@@ -303,7 +303,7 @@ class TorContactInfoParser(object):
             "args" : {
                 "min_length" : 1,
                 "max_length" : 15,
-                "valid_chars" : "[a-zA-Z-]"
+                "valid_chars" : "[a-zA-Z-]+"
             }
         },
         "dnslocation" : {
@@ -311,7 +311,7 @@ class TorContactInfoParser(object):
             "args" : {
                 "min_length" : 5,
                 "max_length" : 100,
-                "valid_chars" : "[a-z,]"
+                "valid_chars" : "[a-z,]+"
             }
         },
         "dnsqname" : {
@@ -409,7 +409,7 @@ def cmd_scan(opts: argparse.Namespace):
         contact = r.get("contact", None)
         if not contact: continue
         result = parser.parse(contact, False)
-        if len(result) > 0:
+        if result:
             if opts.json: result = json.dumps(result, indent=4) if opts.pretty else json.dumps(result)
             if opts.pretty:
                 rprint(result)

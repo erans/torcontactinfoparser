@@ -34,3 +34,29 @@ def test_email_address_validation():
     value = "ciissversion:2 email:someone[]somewhere.co.uk"
     result = parser.parse(value)
     assert result["email"] == "someone@somewhere.co.uk"
+
+def test_confmgmt_and_dnslocation_multi_char_values():
+    parser = TorContactInfoParser()
+
+    result = parser.parse("ciissversion:3 confmgmt:ansible dnslocation:us,de")
+    assert result["confmgmt"] == "ansible"
+    assert result["dnslocation"] == "us,de"
+
+    # invalid chars still rejected
+    result = parser.parse("ciissversion:3 confmgmt:ans1ble dnslocation:US,DE")
+    assert result["confmgmt"] is None
+    assert result["dnslocation"] is None
+
+
+def test_cmd_scan_skips_contacts_without_ciissversion(monkeypatch):
+    import argparse
+    import torcontactinfo
+
+    class FakeResponse:
+        def json(self):
+            return {"relays": [{"contact": "email:a[]b.com"}, {"contact": ""}, {}]}
+
+    import requests
+    monkeypatch.setattr(requests, "get", lambda *a, **k: FakeResponse())
+    opts = argparse.Namespace(json=False, pretty=False)
+    torcontactinfo.cmd_scan(opts)
